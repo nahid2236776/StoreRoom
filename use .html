@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechDroid App Store</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --primary-color: #4285f4;
+            --secondary-color: #34a853;
+            --danger-color: #ea4335;
+            --warning-color: #fbbc05;
+            --dark-color: #202124;
+            --light-color: #f8f9fa;
+            --gray-color: #dadce0;
+            --text-color: #3c4043;
+            --border-radius: 12px;
+            --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f7;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+        }
+
+        .donate-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .donate-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .search-section {
+            padding: 20px 0;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .category-filter {
+            padding: 12px 15px;
+            border: 1px solid var(--gray-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background-color: white;
+        }
+
+        .app-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .app-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 15px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .app-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .app-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .app-info {
+            flex: 1;
+        }
+
+        .app-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .app-subtitle {
+            color: #5f6368;
+            font-size: 0.9rem;
+        }
+
+        .download-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .app-details {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .details-content {
+            padding: 20px;
+        }
+
+        .app-hero {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .hero-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            margin-right: 20px;
+            object-fit: cover;
+        }
+
+        .hero-info {
+            flex: 1;
+        }
+
+        .hero-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .hero-subtitle {
+            color: #5f6368;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-download {
+            margin-top: 15px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            line-height: 1.6;
+        }
+
+        .permissions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: var(--border-radius);
+        }
+
+        .screenshots {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .screenshot {
+            height: 200px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .rating-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star:hover, .star.active {
+            color: var(--warning-color);
+        }
+
+        .no-apps {
+            text-align: center;
+            padding: 40px 0;
+            color: #5f6368;
+        }
+
+        @media (max-width: 768px) {
+            .app-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-hero {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-logo {
+                margin-right: 0;
+                margin-bottom: 15px;
+                align-self: center;
+            }
+            
+            .search-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img id="storeLogo" src="" alt="TechDroid Logo">
+                <h1 id="storeName">TechDroid</h1>
+            </div>
+            <button id="donateBtn" class="donate-btn">Donate</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="search-section">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search apps...">
+                <select id="categoryFilter" class="category-filter">
+                    <option value="All">All</option>
+                    <option value="App">Apps</option>
+                    <option value="Game">Games</option>
+                </select>
+            </div>
+        </section>
+
+        <section id="appsSection">
+            <div id="appsList" class="app-list">
+                <!-- Apps will be dynamically loaded here -->
+            </div>
+        </section>
+    </div>
+
+    <div id="appDetails" class="app-details">
+        <div class="details-header">
+            <h2>App Details</h2>
+            <button id="closeDetails" class="close-btn">×</button>
+        </div>
+        <div class="details-content">
+            <div class="app-hero">
+                <img id="detailLogo" src="" alt="App Logo" class="hero-logo">
+                <div class="hero-info">
+                    <h1 id="detailTitle" class="hero-title">App Title</h1>
+                    <p id="detailSubtitle" class="hero-subtitle">App Subtitle</p>
+                    <div class="hero-download">
+                        <button id="detailDownload" class="download-btn">Download</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Description</h3>
+                <p id="detailDescription" class="description"></p>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Permissions</h3>
+                <div id="detailPermissions" class="permissions"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Screenshots</h3>
+                <div id="detailScreenshots" class="screenshots">
+                    <!-- Screenshots will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Rate this app</h3>
+                <div class="rating-section">
+                    <div class="stars">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star" data-rating="5">★</span>
+                    </div>
+                    <span id="ratingText">Rate this app</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration - Replace with your actual Firebase config
+        const firebaseConfig = {
+  apiKey: "AIzaSyDbZqNWzgoKM1SvFt0i27rPKa8s1mXX1wE",
+  authDomain: "app-store-33a9c.firebaseapp.com",
+  databaseURL: "https://app-store-33a9c-default-rtdb.firebaseio.com",
+  projectId: "app-store-33a9c",
+  storageBucket: "app-store-33a9c.firebasestorage.app",
+  messagingSenderId: "984222438741",
+  appId: "1:984222438741:web:9b7e973ed15ff75dc78bdc"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const storeName = document.getElementById('storeName');
+        const storeLogo = document.getElementById('storeLogo');
+        const donateBtn = document.getElementById('donateBtn');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const appsList = document.getElementById('appsList');
+        const appDetails = document.getElementById('appDetails');
+        const closeDetails = document.getElementById('closeDetails');
+        const detailLogo = document.getElementById('detailLogo');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailSubtitle = document.getElementById('detailSubtitle');
+        const detailDescription = document.getElementById('detailDescription');
+        const detailPermissions = document.getElementById('detailPermissions');
+        const detailScreenshots = document.getElementById('detailScreenshots');
+        const detailDownload = document.getElementById('detailDownload');
+        const stars = document.querySelectorAll('.star');
+        const ratingText = document.getElementById('ratingText');
+
+        // Global variables
+        let allApps = [];
+        let currentAppId = null;
+        let upiId = '';
+
+        // Load store settings
+        function loadStoreSettings() {
+            database.ref('storeSettings').on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    storeName.textContent = settings.name || 'TechDroid';
+                    if (settings.logo) {
+                        storeLogo.src = settings.logo;
+                    }
+                }
+            });
+        }
+
+        // Load UPI ID
+        function loadUpiId() {
+            database.ref('donationSettings').on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings && settings.upiId) {
+                    upiId = settings.upiId;
+                }
+            });
+        }
+
+        // Load apps
+        function loadApps() {
+            database.ref('apps').on('value', (snapshot) => {
+                const apps = snapshot.val();
+                allApps = [];
+                
+                if (!apps) {
+                    appsList.innerHTML = '<div class="no-apps">No apps available yet. Check back soon!</div>';
+                    return;
+                }
+                
+                appsList.innerHTML = '';
+                
+                Object.keys(apps).forEach(key => {
+                    const app = apps[key];
+                    app.id = key;
+                    allApps.push(app);
+                    
+                    const appCard = document.createElement('div');
+                    appCard.className = 'app-card';
+                    appCard.setAttribute('data-id', key);
+                    
+                    appCard.innerHTML = `
+                        <div class="app-content">
+                            <img src="${app.logo || 'https://via.placeholder.com/60'}" alt="${app.title}" class="app-logo">
+                            <div class="app-info">
+                                <div class="app-title">${app.title}</div>
+                                <div class="app-subtitle">${app.subtitle || ''}</div>
+                            </div>
+                            <button class="download-btn" data-link="${app.downloadLink}">Download</button>
+                        </div>
+                    `;
+                    
+                    appsList.appendChild(appCard);
+                });
+                
+                // Add event listeners to app cards and download buttons
+                document.querySelectorAll('.app-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('download-btn')) {
+                            const appId = card.getAttribute('data-id');
+                            showAppDetails(appId);
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.download-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const downloadLink = button.getAttribute('data-link');
+                        window.open(downloadLink, '_blank');
+                    });
+                });
+            });
+        }
+
+        // Show app details
+        function showAppDetails(appId) {
+            const app = allApps.find(a => a.id === appId);
+            if (!app) return;
+            
+            currentAppId = appId;
+            
+            // Populate details
+            detailLogo.src = app.logo || 'https://via.placeholder.com/100';
+            detailTitle.textContent = app.title;
+            detailSubtitle.textContent = app.subtitle || '';
+            detailDescription.textContent = app.description || 'No description available.';
+            detailPermissions.textContent = app.permissions || 'No special permissions required.';
+            detailDownload.setAttribute('data-link', app.downloadLink);
+            
+            // Load screenshots
+            detailScreenshots.innerHTML = '';
+            if (app.screenshots && app.screenshots.length > 0) {
+                app.screenshots.forEach(url => {
+                    if (url.trim()) {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = 'App Screenshot';
+                        img.className = 'screenshot';
+                        detailScreenshots.appendChild(img);
+                    }
+                });
+            } else {
+                detailScreenshots.innerHTML = '<p>No screenshots available.</p>';
+            }
+            
+            // Load rating
+            loadRating(appId);
+            
+            // Show details panel
+            appDetails.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close app details
+        closeDetails.addEventListener('click', () => {
+            appDetails.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        });
+
+        // Download button in details
+        detailDownload.addEventListener('click', () => {
+            const downloadLink = detailDownload.getAttribute('data-link');
+            window.open(downloadLink, '_blank');
+        });
+
+        // Rating functionality
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const rating = parseInt(star.getAttribute('data-rating'));
+                rateApp(currentAppId, rating);
+            });
+            
+            star.addEventListener('mouseover', () => {
+                const rating = parseInt(star.getAttribute('data-rating'));
+                highlightStars(rating);
+            });
+        });
+
+        document.querySelector('.stars').addEventListener('mouseleave', () => {
+            loadRating(currentAppId);
+        });
+
+        function highlightStars(rating) {
+            stars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            ratingText.textContent = `Rate: ${rating}/5`;
+        }
+
+        function loadRating(appId) {
+            if (!appId) return;
+            
+            database.ref(`ratings/${appId}`).once('value')
+                .then((snapshot) => {
+                    const ratings = snapshot.val();
+                    if (ratings) {
+                        // Calculate average rating
+                        const values = Object.values(ratings);
+                        const avgRating = values.reduce((a, b) => a + b, 0) / values.length;
+                        const roundedRating = Math.round(avgRating * 10) / 10;
+                        
+                        highlightStars(Math.round(avgRating));
+                        ratingText.textContent = `Rating: ${roundedRating}/5 (${values.length} ratings)`;
+                    } else {
+                        stars.forEach(star => star.classList.remove('active'));
+                        ratingText.textContent = 'Rate this app';
+                    }
+                });
+        }
+
+        function rateApp(appId, rating) {
+            if (!appId) return;
+            
+            // Generate a simple user ID (in a real app, you'd use proper user authentication)
+            const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+            
+            database.ref(`ratings/${appId}/${userId}`).set(rating)
+                .then(() => {
+                    loadRating(appId);
+                })
+                .catch((error) => {
+                    console.error('Error saving rating:', error);
+                });
+        }
+
+        // Search functionality
+        searchInput.addEventListener('input', filterApps);
+        categoryFilter.addEventListener('change', filterApps);
+
+        function filterApps() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const category = categoryFilter.value;
+            
+            const filteredApps = allApps.filter(app => {
+                const matchesSearch = app.title.toLowerCase().includes(searchTerm) || 
+                                     (app.subtitle && app.subtitle.toLowerCase().includes(searchTerm)) ||
+                                     (app.description && app.description.toLowerCase().includes(searchTerm));
+                
+                const matchesCategory = category === 'All' || app.category === category;
+                
+                return matchesSearch && matchesCategory;
+            });
+            
+            renderFilteredApps(filteredApps);
+        }
+
+        function renderFilteredApps(apps) {
+            appsList.innerHTML = '';
+            
+            if (apps.length === 0) {
+                appsList.innerHTML = '<div class="no-apps">No apps match your search criteria.</div>';
+                return;
+            }
+            
+            apps.forEach(app => {
+                const appCard = document.createElement('div');
+                appCard.className = 'app-card';
+                appCard.setAttribute('data-id', app.id);
+                
+                appCard.innerHTML = `
+                    <div class="app-content">
+                        <img src="${app.logo || 'https://via.placeholder.com/60'}" alt="${app.title}" class="app-logo">
+                        <div class="app-info">
+                            <div class="app-title">${app.title}</div>
+                            <div class="app-subtitle">${app.subtitle || ''}</div>
+                        </div>
+                        <button class="download-btn" data-link="${app.downloadLink}">Download</button>
+                    </div>
+                `;
+                
+                appsList.appendChild(appCard);
+            });
+            
+            // Reattach event listeners
+            document.querySelectorAll('.app-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('download-btn')) {
+                        const appId = card.getAttribute('data-id');
+                        showAppDetails(appId);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.download-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const downloadLink = button.getAttribute('data-link');
+                    window.open(downloadLink, '_blank');
+                });
+            });
+        }
+
+        // Donate functionality
+        donateBtn.addEventListener('click', () => {
+            if (upiId) {
+                // Open UPI payment
+                const upiUrl = `upi://pay?pa=${upiId}&pn=TechDroid&mc=0000&tid=${Date.now()}&tr=TechDroidDonation&tn=Support%20TechDroid&am=1&cu=INR`;
+                window.location.href = upiUrl;
+                
+                // Fallback for devices that don't support UPI deep linking
+                setTimeout(() => {
+                    alert(`If UPI app didn't open, please use UPI ID: ${upiId}`);
+                }, 1000);
+            } else {
+                alert('Donation feature is not configured yet.');
+            }
+        });
+
+        // Initialize the app
+        function init() {
+            loadStoreSettings();
+            loadUpiId();
+            loadApps();
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
